@@ -129,6 +129,8 @@
   }
 
 </style>
+<script src="https://unpkg.com/tone"></script>
+<script src="https://unpkg.com/@tonejs/midi"></script>
 <script src="simple_game_engine.js"></script>
 <main>
 
@@ -715,8 +717,8 @@ Z%%%0·+/+-#/x    +
 const skyway = `                                
                                 
                                 
-                O8O               
-               O8OO8                
+                               
+               ww     w     w      
 whw     ww
 /#%     #k 
 #k 
@@ -732,6 +734,52 @@ whw     ww
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+`
+
+const water = `~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+F#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+#X∆##~~~~~~~~~~~~~~~~~~~~~~~~~~~
+·/x/<#~~~~~~~~~~~~~~~~~~~~~~~~~~
+/x·XZ/###~~~~~~~~~~~~~~~~~~~~~~~
 `
 
 const cave2 = `>·/···>+·+%·Z  #·/>ø/·/+///ø//+·
@@ -1295,13 +1343,13 @@ const innerTemple0 = `
                                 
                                 
                             zzzz
-                            ====
-                                
-                                
-                                
-                                
-                                
-                                
+                       e    ====
+                          e      
+             e       e       e     
+                    e            
+                 e                
+           e   e                  
+     e                           
                                 
   INK•                              
                                 
@@ -1654,7 +1702,7 @@ zzzXXXXXXXXXXXXzzXYXXXXXXXXYYzYz`
 
 const levels = {
   "0,0": orchard, "1,0": house, "2,0": cliff, "3,0": cliff2, "4,0": skyway,
-  "0,1": crossCave, "1,1": bend, "2,1": cave2, "3,1": airPocket,
+  "0,1": crossCave, "1,1": bend, "2,1": cave2, "3,1": airPocket, "4,1": water,
   "0,2": slide, "1,2": depths2, "2,2": scaryDoor, "3,2": temple1, "4,2": bridge, "5,2": skele,
                 "1,3": fall,    "2,3": square, "3,3": innerTemple0,  "4,3": innerTemple1,  "5,3": innerTemple2,
                  "1,4": cavity, "2,4": weird1, "3,4": chess,  "4,4": cyberspace, "5,4": helix,
@@ -1687,7 +1735,7 @@ const levels = {
 
 // // level creator
 // const levelEditor = document.querySelector(".levelEditor")
-// const charPalette = "%ø>+-////···"  // low density underground texture
+// // const charPalette = "%ø>+-////···"  // low density underground texture
 // // const charPalette = "#NW%ø0XXKxxkZZzz>+-////···"  // underground texture
 
 // for (let i = 0; i < nRows; i++) {
@@ -1706,6 +1754,59 @@ const levels = {
 //   newLine.innerText = "\n"
 //   levelEditor.appendChild(newLine)
 // }
-
-
 </script>
+ <script>
+    const vocals = new Tone.PolySynth(Tone.Synth, {
+      oscillator: {
+        type: "square",
+      },
+      volume: -20
+    }).toDestination();
+
+    const guitar = new Tone.PolySynth(Tone.Synth, {
+      oscillator: { type: "square" },
+      volume: -18
+    }).toDestination();
+
+    const playMusic = async () => {
+      await Tone.start();
+
+      const midi = await Midi.fromUrl("./midi/music.mid");
+      const start = Tone.now() + 0.1;
+      const s = 0.8;
+      const transport = Tone.getTransport();
+
+      transport.stop();
+      transport.cancel();
+
+      midi.tracks.filter(track => track.notes.length)
+        .slice(0, 2).forEach((track, i) => {
+          const synth = i === 0 ? vocals : guitar;
+
+          track.notes.forEach(note => {
+            transport.schedule(time => {
+              synth.triggerAttackRelease(
+                note.name,
+                0.04,
+                time,
+                note.velocity
+              );
+            
+            }, note.time * s);
+          });
+        });
+        console.log(midi.duration * s)
+        transport.loop = true;
+        transport.loopStart = 0;
+        transport.loopEnd = midi.duration * s + 1;
+        transport.start();
+    };
+
+    document.addEventListener("keydown", () => {
+      playMusic()
+    }, { once: true })
+
+    const eventListener = document.querySelector("#rightButton").addEventListener("click", () => {
+      playMusic()
+    }, { once: true })
+  </script>
