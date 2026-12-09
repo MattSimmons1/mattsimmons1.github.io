@@ -1,5 +1,5 @@
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1">
 <style>
 	body {
 		margin: 0;
@@ -36,12 +36,14 @@
 
   main {
 		margin: 0;
+    margin-top: 10px;
+    transform-origin: top center;
+    transform: scale(calc(min(100vw, 700px)/250px));
 		/* padding: 15vh 0 20vh 0; */
 		display: flex;
 		flex-direction: column;
 		align-items: center;
 		justify-content: center;
-		overflow-x: hidden;
 	}
   button {
     border: 2px solid white;
@@ -163,14 +165,13 @@
   <p style="color: #999; white-space: pre; line-height: 100%;">
     Use arrow keys to move. 
     Type to edit the level.
-    You might want to zoom in.
 
     This game isn't finished.
     Feel free to copy the code 
     and make your own levels.
 
 
-    
+
     &gt; <a href="./music_credits.html">music credits</a>
   </p>
   <p class="worldMap"></p>
@@ -493,7 +494,7 @@
       for (const pinboard of pinboards) {
         const grid = pinboard.querySelector(".gridinput")
         const overlay = pinboard.querySelector(".gridoverlay")
-        
+
         // initial value
         grid.value = levels["1,0"]
         // grid.value = Array(nRows).fill(" ".repeat(nColumns)).join("\n")
@@ -517,7 +518,8 @@
           if (!level) {
             console.log("no level", event, "- creating level")
             // create the level
-            level = levels[`${event.x},${event.y}`] = Array(nRows-1).fill(" ".repeat(nColumns)).join("\n") + "\n" + "######  ".repeat(nColumns)
+            level = levels[`${event.x},${event.y}`] = Array(nRows).fill(" ".repeat(nColumns)).join("\n")
+            // level = levels[`${event.x},${event.y}`] = Array(nRows-1).fill(" ".repeat(nColumns)).join("\n") + "\n" + "######  ".repeat(nColumns)
           }
           grid.value = cleanseGridValue(level, nRows, nColumns)
           overlay.innerHTML = parsePinboard(grid.value)
@@ -757,6 +759,40 @@ whw     ww
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 `
 
+const pipe = `                                
+                                
+                                
+                               
+  
+whw     ww
+ +      *  
+   
+ 
+ 
+ 
+ 
+ 
+ 
+              =i  [=
+               ]  i
+~~~~~~~~~~~~~~~i  [~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~]  i~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~i  [~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~]  i~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~i  [~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~]  i~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~i  [~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~]  i~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~i  [~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~]  i~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~i  [~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~]  i~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~i  [~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~]  i~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~i  [~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~]  i~~~~~~~~~~~~~
+`
+
 const water = `~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -786,9 +822,43 @@ const water = `~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 F#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-#X∆##~~~~~~~~~~~~~~~~~~~~~~~~~~~
-·/x/<#~~~~~~~~~~~~~~~~~~~~~~~~~~
-/x·XZ/###~~~~~~~~~~~~~~~~~~~~~~~
+#X∆##~~~~~~~~~~~~~~~~~~~~~~##Z#∆
+·/x/<#~~~~~~~~~~~~~~~~~∆##X#x#//
+/x·XZ/##=~=∆zX##+zzZ∆#∆z#/zX/··/
+`
+
+const water2 = `~~~~~~~~~~~~~~~i  [~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~]  i~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~i  [~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~]  i~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~i  [~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~]  i~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~i  [~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~]  i~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~i  [~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~]  i~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~i  [~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~]  i~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~i  [~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~]  i~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~i  [~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~]  i~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~i  [~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~]  i~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~i  [~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~]  i~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~i  [~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~]  i~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~i  [~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~]  i~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~i  [~~~~~~~~~~~#Z
+~~~~~~~~~~~~~~~]  i~~~~~~~~##X/·
+~~~~~~~~~~~~~~~i  [~~~~~~~#/#+/·
+~~~~~~~~~~~~~~~]  i~~~~~~Zx#>xX/
+~~~~~~~~~~~~~~~i  [~~~~~~~#>Z/··
+#~~~~~~~~~~~~~~]  i#~~~~~~~#x#/·
+x#z~x#~~~~~~~~#i  [Z#z~#x##zx/·x
+/xX##Z#z>##ZX#Z]  i#X/#xXxZ#X>+/
 `
 
 const cave2 = `>·/···>+·+%·Z  #·/>ø/·/+///ø//+·
@@ -1150,6 +1220,7 @@ const fall = `·//·+#
 /+·+>/··-/-·%0 Xe->->/·-//·/ø/>·
 -/·%·>+>+ø+ø/M #X·øø·/···/%/ø-··`
 
+
 const cavity = `-%>·>·ø·-+>/#X #·ø+//øø/ø/·/-+/·
 /%-+%%ø-/·ø·/# #%>/··//··>·->·>>
 /+-+·/øøø>//+Z #ø//···/+>··+/·+·
@@ -1465,16 +1536,16 @@ const skele = `
                 =* =*
 zzzzzz          
 ======         
-            
+ΓLΓLΓL        
+======
+###
   
 
-  
-
-  
-
-  
-            zzzzzzzz
-            ========`
+                           zzzzz
+                    zz     =====
+                    ==
+            zzz
+            ===`
 
 const weird1 = `                                
                                 
@@ -1710,11 +1781,11 @@ zzzXXXXzzzzzXXXzXXXXXXXYYXXYYYYX
 zzzXXXXXXXXXXXXzzXYXXXXXXXXYYzYz`
 
 const levels = {
-  "0,0": orchard, "1,0": house, "2,0": cliff, "3,0": cliff2, "4,0": skyway,
-  "0,1": crossCave, "1,1": bend, "2,1": cave2, "3,1": airPocket, "4,1": water,
+  "0,0": orchard, "1,0": house, "2,0": cliff, "3,0": cliff2, "4,0": skyway, "5,0": pipe,
+  "0,1": crossCave, "1,1": bend, "2,1": cave2, "3,1": airPocket, "4,1": water, "5,1": water2,
   "0,2": slide, "1,2": depths2, "2,2": scaryDoor, "3,2": temple1, "4,2": bridge, "5,2": skele,
-                "1,3": fall,    "2,3": square, "3,3": innerTemple0,  "4,3": innerTemple1,  "5,3": innerTemple2,
-                 "1,4": cavity, "2,4": weird1, "3,4": chess,  "4,4": cyberspace, "5,4": helix,
+                "1,3": fall,    "2,3": weird1, "3,3": innerTemple0,  "4,3": innerTemple1,  "5,3": innerTemple2,
+                 "1,4": cavity, "2,4": square, "3,4": chess,  "4,4": cyberspace, "5,4": helix,
                  "1,5": abyss,
                  "1,6": abyss2, "2,6": glitch,
   
@@ -1763,6 +1834,7 @@ const levels = {
 //   newLine.innerText = "\n"
 //   levelEditor.appendChild(newLine)
 // }
+
 </script>
  <script>
     const vocals = new Tone.PolySynth(Tone.Synth, {
